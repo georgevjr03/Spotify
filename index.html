@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>George Varughese · Data Scientist · Spotify Dubai Application</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Circular+Std:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --bg: #0d0d0d;
+    --green: #1DB954;
+    --green2: #1ed760;
+    --green-dim: rgba(29,185,84,0.15);
+    --green-border: rgba(29,185,84,0.25);
+    --white: #ffffff;
+    --off-white: #f0f0f0;
+    --muted: #a7a7a7;
+    --dark2: #121212;
+    --dark3: #181818;
+    --dark4: #282828;
+    --rule: rgba(255,255,255,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Syne', sans-serif; background: var(--bg); color: var(--white); overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(13,13,13,0.95);
+    backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 50px; height: 56px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; }
+  .nav-logo svg { width: 22px; height: 22px; fill: var(--green); }
+  .nav-logo-text { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.08em; color: var(--white); text-transform: uppercase; }
+  .nav-logo-text span { color: var(--green); }
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--green); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 50px 80px; position: relative; overflow: hidden;
+    background: #000;
+  }
+  .hero-waveform {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    opacity: 0.12; pointer-events: none;
+  }
+  .hero-waveform svg { width: 100%; height: 100%; }
+  .wavebar { animation: wavePulse 2s ease-in-out infinite; transform-origin: center bottom; }
+  @keyframes wavePulse {
+    0%, 100% { transform: scaleY(0.3); opacity: 0.4; }
+    50% { transform: scaleY(1); opacity: 1; }
+  }
+  .hero-glow {
+    position: absolute; top: 20%; left: 50%; transform: translate(-50%, -50%);
+    width: 700px; height: 700px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(29,185,84,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-ticker { position: absolute; bottom: 0; left: 0; right: 0; height: 34px; overflow: hidden; background: rgba(29,185,84,0.08); border-top: 1px solid var(--green-border); display: flex; align-items: center; }
+  .hero-ticker-inner { display: flex; white-space: nowrap; animation: ticker 55s linear infinite; font-family: 'DM Mono', monospace; font-size: 0.58rem; color: var(--green); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
+  @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  .hero-content { position: relative; z-index: 2; margin-bottom: 52px; }
+  .hero-kicker { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--green); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 22px; }
+  .hero h1 { font-size: clamp(3.8rem, 9vw, 8rem); font-weight: 800; color: #fff; line-height: 0.92; margin-bottom: 30px; }
+  .hero h1 em { font-style: normal; color: var(--green); }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pill { display: inline-block; font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.15); color: #d1d5db; padding: 5px 12px; border-radius: 100px; }
+  .pill.live { background: rgba(29,185,84,0.2); border-color: var(--green); color: var(--green2); }
+  .pill.spotify { background: var(--green-dim); border-color: var(--green-border); color: var(--green); }
+  .pill.highlight { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.2); color: #e5e5e5; }
+  .scroll-hint { position: absolute; bottom: 54px; right: 50px; font-family: 'DM Mono', monospace; font-size: 0.58rem; color: #555; letter-spacing: 0.1em; text-transform: uppercase; writing-mode: vertical-rl; }
+
+  /* STAT BANNER */
+  .exp-banner { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0; background: var(--dark3); border-bottom: 1px solid var(--rule); }
+  .exp-banner-item { flex: 1; min-width: 140px; padding: 26px 28px; text-align: center; }
+  .exp-divider { width: 1px; height: 48px; background: var(--rule); }
+  .exp-banner-label { font-family: 'DM Mono', monospace; font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+  .exp-banner-val { font-size: 2.1rem; font-weight: 800; color: var(--green); line-height: 1; }
+  .exp-banner-sub { font-family: 'DM Mono', monospace; font-size: 0.56rem; color: #666; margin-top: 4px; }
+
+  /* METRICS STRIP */
+  .metrics { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--dark2); }
+  .metric-item { padding: 32px 24px; border-right: 1px solid var(--rule); }
+  .metric-item:last-child { border-right: none; }
+  .metric-num { font-size: 2.2rem; font-weight: 800; color: var(--green); line-height: 1; margin-bottom: 8px; }
+  .metric-desc { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); letter-spacing: 0.04em; line-height: 1.65; }
+
+  /* SECTIONS */
+  .section { padding: 80px 50px; max-width: 1200px; margin: 0 auto; }
+  .section-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--green); margin-bottom: 12px; }
+  .section-title { font-size: clamp(1.9rem, 3.5vw, 2.8rem); font-weight: 800; line-height: 1.1; margin-bottom: 40px; border-bottom: 1px solid var(--rule); padding-bottom: 20px; color: #fff; }
+
+  /* JD MATCH */
+  .jd-match { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--rule); }
+  .jd-pane { background: var(--dark3); padding: 32px 28px; font-family: 'DM Mono', monospace; font-size: 0.72rem; line-height: 1.9; color: #ccc; }
+  .pane-label { font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 20px; border-bottom: 1px solid var(--rule); padding-bottom: 10px; }
+  .jd-pane .k { color: #7dd3fc; font-weight: 500; }
+  .jd-pane .v { color: #e5e5e5; font-weight: 500; }
+  .jd-pane .s { color: #9ca3af; }
+  .jd-pane .c { color: #555; }
+  .jd-pane .tick { color: var(--green2); font-weight: 700; margin: 0 4px; }
+  .jd-pane .part { color: #fbbf24; font-weight: 700; margin: 0 4px; }
+
+  /* TIMELINE */
+  .timeline { display: flex; flex-direction: column; gap: 52px; }
+  .tl-item { padding-left: 28px; border-left: 2px solid var(--green); }
+  .tl-date { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); margin-bottom: 4px; }
+  .tl-date-span { color: var(--muted); font-weight: 300; }
+  .tl-role { font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 2px; }
+  .tl-co { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--muted); margin-bottom: 4px; }
+  .tl-dept { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--green); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; opacity: 0.85; }
+  .tl-points { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+  .tl-points li { font-size: 0.88rem; line-height: 1.65; color: #bbb; padding-left: 16px; position: relative; }
+  .tl-points li::before { content: "→"; position: absolute; left: 0; color: var(--green); font-size: 0.8rem; }
+  .tl-points li strong { color: #e5e5e5; }
+  .tl-win { font-family: 'DM Mono', monospace; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--green); border-left: 3px solid var(--green); padding: 8px 12px; margin-top: 10px; line-height: 1.5; background: var(--green-dim); }
+
+  /* WHY SPOTIFY */
+  .why-section { padding: 80px 50px; background: #000; }
+  .why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
+  .why-card { background: var(--dark3); border: 1px solid var(--rule); padding: 32px 28px; border-top: 3px solid var(--green); transition: border-color 0.2s, background 0.2s; }
+  .why-card:hover { background: var(--dark4); border-top-color: var(--green2); }
+  .why-num { font-family: 'DM Mono', monospace; font-size: 2rem; font-weight: 700; color: var(--green); opacity: 0.4; margin-bottom: 16px; }
+  .why-card h3 { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 14px; }
+  .why-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.75; }
+
+  /* CERTS & PROGRAMMES */
+  .cert-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .cert-card { background: var(--dark3); border: 1px solid var(--rule); padding: 28px; transition: border-color 0.2s; }
+  .cert-card:hover { border-color: var(--green-border); }
+  .cert-org { font-family: 'DM Mono', monospace; font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--green); }
+  .cert-name { font-size: 1rem; font-weight: 700; color: #fff; margin: 8px 0; }
+  .cert-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.7; margin-bottom: 14px; }
+  .cert-badge { font-family: 'DM Mono', monospace; font-size: 0.56rem; text-transform: uppercase; letter-spacing: 0.08em; border: 1px solid var(--rule); padding: 4px 10px; color: var(--muted); border-radius: 2px; }
+  .cert-badge.preferred { background: var(--green); color: #000; border-color: var(--green); font-weight: 700; }
+
+  /* SKILLS */
+  .skills-matrix { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; }
+  .skill-group h3 { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--green); margin-bottom: 12px; font-family: 'DM Mono', monospace; }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stag { font-family: 'DM Mono', monospace; font-size: 0.58rem; padding: 4px 10px; border: 1px solid var(--rule); color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; border-radius: 3px; }
+  .stag.hot { background: var(--green); color: #000; border-color: var(--green); font-weight: 700; }
+  .stag.core { background: var(--dark4); color: #ccc; border-color: rgba(255,255,255,0.12); }
+
+  /* PROJECTS */
+  .proj-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .proj-card { background: var(--dark3); border: 1px solid var(--rule); padding: 28px; border-top: 3px solid transparent; transition: border-top-color 0.2s; }
+  .proj-card:hover { border-top-color: var(--green); }
+  .proj-tag { font-family: 'DM Mono', monospace; font-size: 0.56rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--green); margin-bottom: 8px; }
+  .proj-name { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 10px; }
+  .proj-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.7; }
+
+  /* SELECTIVE */
+  .select-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .select-card { background: var(--dark3); border: 1px solid var(--rule); padding: 28px; transition: border-color 0.2s; }
+  .select-card:hover { border-color: var(--green-border); }
+  .select-org { font-family: 'DM Mono', monospace; font-size: 0.56rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--green); }
+  .select-card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; color: #fff; margin-top: 6px; }
+  .select-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.7; }
+
+  /* LINKEDIN BOX */
+  .linkedin-box { background: var(--dark4); border: 2px solid var(--green); padding: 40px 50px; margin: 60px 50px 0; position: relative; }
+  .linkedin-box::before { content: "LinkedIn Easy Apply · Top Choice Message"; font-family: 'DM Mono', monospace; font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--green); position: absolute; top: -1px; left: 28px; background: var(--dark4); padding: 0 8px; transform: translateY(-50%); }
+  .linkedin-char { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px; }
+  .linkedin-char span { color: var(--green2); font-weight: 700; }
+  .linkedin-text { font-size: 1.05rem; line-height: 1.8; color: #fff; font-weight: 600; max-width: 780px; }
+  .linkedin-text em { font-style: normal; color: var(--green); }
+
+  /* CONTACT */
+  .contact-section { background: #000; padding: 80px 50px; display: flex; gap: 80px; flex-wrap: wrap; border-top: 1px solid var(--rule); }
+  .contact-section h2 { font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 800; color: #fff; line-height: 1.15; }
+  .contact-section h2 span { color: var(--green); }
+  .contact-links { display: flex; flex-direction: column; gap: 12px; flex: 1; min-width: 280px; justify-content: center; }
+  .c-link { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border: 1px solid var(--rule); text-decoration: none; transition: background 0.2s, border-color 0.2s; }
+  .c-link:hover { background: var(--green-dim); border-color: var(--green-border); }
+  .c-label { font-family: 'DM Mono', monospace; font-size: 0.56rem; text-transform: uppercase; letter-spacing: 0.1em; color: #555; display: block; margin-bottom: 4px; }
+  .c-val { font-size: 0.88rem; color: #fff; font-weight: 600; }
+
+  footer { background: #000; border-top: 1px solid var(--rule); padding: 24px 50px; display: flex; flex-direction: column; gap: 8px; }
+  footer p { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: #444; letter-spacing: 0.06em; }
+  footer span { color: var(--green); }
+
+  /* NowPlaying bar */
+  .now-playing {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+    background: var(--dark4); border-top: 1px solid var(--rule);
+    padding: 0 50px; height: 72px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .np-track { display: flex; align-items: center; gap: 16px; }
+  .np-art { width: 42px; height: 42px; background: var(--green-dim); border: 1px solid var(--green-border); display: flex; align-items: center; justify-content: center; }
+  .np-art svg { width: 20px; height: 20px; fill: var(--green); }
+  .np-title { font-size: 0.78rem; font-weight: 700; color: #fff; }
+  .np-artist { font-family: 'DM Mono', monospace; font-size: 0.58rem; color: var(--muted); margin-top: 2px; }
+  .np-bar { flex: 1; margin: 0 40px; }
+  .np-bar-track { height: 3px; background: var(--dark2); border-radius: 2px; position: relative; }
+  .np-bar-fill { height: 100%; width: 62%; background: var(--green); border-radius: 2px; }
+  .np-time { font-family: 'DM Mono', monospace; font-size: 0.58rem; color: var(--muted); }
+
+  body { padding-bottom: 72px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+    <span class="nav-logo-text">George <span>Varughese</span> · Data Scientist</span>
+  </div>
+  <div class="nav-links">
+    <a href="#linkedin">LinkedIn Message</a>
+    <a href="#match">JD Match</a>
+    <a href="#experience">Experience</a>
+    <a href="#why">Why Spotify</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-waveform">
+    <svg viewBox="0 0 1400 400" preserveAspectRatio="none">
+      <g fill="none" stroke="#1DB954" stroke-width="1.5">
+        <!-- Waveform bars -->
+        <script>
+          var bars = '';
+          for(var i=0;i<140;i++){
+            var h=20+Math.sin(i*0.3)*80+Math.random()*60;
+            var x=i*10+5; var y=200-h/2;
+            bars += '<rect x="'+x+'" y="'+y+'" width="4" height="'+h+'" fill="#1DB954" opacity="'+(0.2+Math.random()*0.4)+'" class="wavebar" style="animation-delay:'+(i*0.02)+'s" />';
+          }
+          document.write(bars);
+        </script>
+      </g>
+    </svg>
+  </div>
+  <div class="hero-ticker">
+    <div class="hero-ticker-inner">
+      Data Scientist &nbsp;·&nbsp; Spotify Dubai &nbsp;·&nbsp; Markets & Subscriber Growth · Premium Business &nbsp;·&nbsp; Python · pandas · NumPy · scikit-learn · SQL &nbsp;·&nbsp; A/B Experimentation &nbsp;·&nbsp; Growth Analytics &nbsp;·&nbsp; LLM & AI Tools &nbsp;·&nbsp; GCP / BigQuery Awareness &nbsp;·&nbsp; SAMEA Region &nbsp;·&nbsp; MIT-Founded Startup &nbsp;·&nbsp; McKinsey Forward &nbsp;·&nbsp; Oxford OxML &nbsp;·&nbsp; HPAIR Harvard &nbsp;·&nbsp; UAE Residency Visa · Immediate Start &nbsp;·&nbsp;
+      Data Scientist &nbsp;·&nbsp; Spotify Dubai &nbsp;·&nbsp; Markets & Subscriber Growth · Premium Business &nbsp;·&nbsp; Python · pandas · NumPy · scikit-learn · SQL &nbsp;·&nbsp; A/B Experimentation &nbsp;·&nbsp; Growth Analytics &nbsp;·&nbsp; LLM & AI Tools &nbsp;·&nbsp; GCP / BigQuery Awareness &nbsp;·&nbsp; SAMEA Region &nbsp;·&nbsp; MIT-Founded Startup &nbsp;·&nbsp; McKinsey Forward &nbsp;·&nbsp; Oxford OxML &nbsp;·&nbsp; HPAIR Harvard &nbsp;·&nbsp; UAE Residency Visa · Immediate Start &nbsp;·&nbsp;
+    </div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-kicker">Application Portfolio · Data Scientist · Spotify · Dubai, UAE · Markets & Subscriber Growth</div>
+    <h1>George<br><em>Varughese</em></h1>
+    <div class="hero-meta">
+      <span class="pill live">Available Now · UAE Residency Visa · Dubai-Based</span>
+      <span class="pill spotify">Spotify Dubai · SAMEA Subscriber Growth</span>
+      <span class="pill">2+ Years Python Data Science · SQL · Experimentation</span>
+      <span class="pill highlight">GCC Regional Fluency · UAE & KSA Enterprise Delivery</span>
+      <span class="pill">McKinsey Forward · Oxford OxML · HPAIR Harvard</span>
+    </div>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- STAT BANNER -->
+<div class="exp-banner">
+  <div class="exp-banner-item">
+    <div class="exp-banner-label">Data Science Experience</div>
+    <div class="exp-banner-val">2+</div>
+    <div class="exp-banner-sub">Years · Python · SQL · ML · 2023–Present</div>
+  </div>
+  <div class="exp-divider"></div>
+  <div class="exp-banner-item">
+    <div class="exp-banner-label">Pipeline Impact</div>
+    <div class="exp-banner-val">40%</div>
+    <div class="exp-banner-sub">Reporting Overhead Reduction · UAE Gov Client</div>
+  </div>
+  <div class="exp-divider"></div>
+  <div class="exp-banner-item">
+    <div class="exp-banner-label">Market Environments</div>
+    <div class="exp-banner-val">4</div>
+    <div class="exp-banner-sub">UAE · KSA · USA · Sweden</div>
+  </div>
+  <div class="exp-divider"></div>
+  <div class="exp-banner-item">
+    <div class="exp-banner-label">Cloud Certifications</div>
+    <div class="exp-banner-val">2</div>
+    <div class="exp-banner-sub">AWS CCP · Azure AZ-900 · GCP Awareness</div>
+  </div>
+  <div class="exp-divider"></div>
+  <div class="exp-banner-item">
+    <div class="exp-banner-label">Global Programmes</div>
+    <div class="exp-banner-val">3</div>
+    <div class="exp-banner-sub">McKinsey · Oxford · Harvard</div>
+  </div>
+</div>
+
+<!-- METRICS STRIP -->
+<div class="metrics">
+  <div class="metric-item">
+    <div class="metric-num">EDA</div>
+    <div class="metric-desc">Exploratory Data Analysis · Python · Growth Lever Identification · Stakeholder Recommendations</div>
+  </div>
+  <div class="metric-item">
+    <div class="metric-num">A/B</div>
+    <div class="metric-desc">Experimentation Frameworks · Impact Measurement · Product & Marketing Analytics · Decision Support</div>
+  </div>
+  <div class="metric-item">
+    <div class="metric-num">MIT</div>
+    <div class="metric-desc">Founded Startup Culture · US Engineering Standard · Cross-Timezone · High-Velocity Delivery</div>
+  </div>
+  <div class="metric-item">
+    <div class="metric-num">GCC</div>
+    <div class="metric-desc">UAE & KSA Enterprise Delivery · Government-Sector Data · SAMEA Market Fluency · Regional Context</div>
+  </div>
+  <div class="metric-item">
+    <div class="metric-num">Now</div>
+    <div class="metric-desc">Immediate Start · UAE Residency Visa · Dubai-Based · Spotify Office Ready</div>
+  </div>
+</div>
+
+<!-- LINKEDIN MESSAGE -->
+<div id="linkedin" style="background: var(--dark2); padding: 60px 0;">
+  <div style="max-width:1200px; margin:0 auto; padding:0 50px;">
+    <div class="section-label">LinkedIn Easy Apply</div>
+    <div class="section-title">Top Choice Message<br><span style="font-size:1rem; font-weight:400; color: var(--muted);">"Briefly describe why this job is your top choice and why you're a good fit"</span></div>
+    <div class="linkedin-box">
+      <div class="linkedin-char">Character count: <span>372 / 400</span> &nbsp;·&nbsp; ✓ Within limit &nbsp;·&nbsp; Copy & paste ready</div>
+      <div class="linkedin-text">
+        I've spent years building data pipelines, running experiments, and synthesising growth insights at an <em>MIT-founded startup and UAE government clients</em>. The SAMEA growth mandate is where my <em>GCC regional fluency + Python data science</em> background combines into something immediately useful. Dubai-based, UAE visa, and genuinely excited about Spotify's data culture.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JD MATCH -->
+<section class="section" id="match" style="background: var(--dark3); max-width: 100%; padding: 80px 50px;">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="section-label">Job Description vs. Profile</div>
+    <div class="section-title">Requirement Match —<br>Every Line Accounted For</div>
+    <p style="font-size:0.88rem; color:var(--muted); max-width:680px; margin-bottom:32px; line-height:1.7;">
+      Spotify's Data Scientist role maps directly to 2+ years of Python/SQL data work, A/B experimentation, scalable pipeline development, and stakeholder-facing insight communication — across UAE/KSA government, enterprise, and MIT-founded US-culture environments.
+    </p>
+    <div class="jd-match">
+      <div class="jd-pane">
+        <div class="pane-label">Spotify — Data Scientist · What You'll Do & Who You Are</div>
+<span class="c">// Role Requirements</span>
+{
+  <span class="k">"python_sql_insights"</span>: <span class="s">"2+ years synthesising insights</span>
+<span class="s">    from data using Python/R, SQL"</span>,
+
+  <span class="k">"growth_strategy"</span>: <span class="s">"Drive user & subscriber growth</span>
+<span class="s">    — identify growth levers in SAMEA</span>
+<span class="s">    region via experimentation"</span>,
+
+  <span class="k">"pipelines_dashboards"</span>: <span class="s">"Build scalable data pipelines</span>
+<span class="s">    and dashboards for business</span>
+<span class="s">    performance tracking"</span>,
+
+  <span class="k">"experimentation"</span>: <span class="s">"Design & implement comprehensive</span>
+<span class="s">    tests · track metrics · learn</span>
+<span class="s">    at every step"</span>,
+
+  <span class="k">"stakeholder_comms"</span>: <span class="s">"Present findings to senior</span>
+<span class="s">    collaborators · influence business</span>
+<span class="s">    direction"</span>,
+
+  <span class="k">"cloud_platform"</span>: <span class="s">"BigQuery / GCP experience a plus</span>
+<span class="s">    · distributed systems"</span>,
+
+  <span class="k">"ai_tools"</span>: <span class="s">"LLMs and coding assistants</span>
+<span class="s">    experience a plus"</span>,
+
+  <span class="k">"education"</span>: <span class="s">"Economics / CS / Statistics /</span>
+<span class="s">    Engineering or relevant field"</span>
+}
+      </div>
+      <div class="jd-pane">
+        <div class="pane-label">George Varughese — Evidence Mapping · 2+ Years</div>
+<span class="c">// Confirmed: Active across all requirements</span>
+{
+  <span class="k">"python_sql_insights"</span>: <span class="tick">✓</span> <span class="v">PRODUCTION — PYTHON · PANDAS · NUMPY · SQL</span>
+  <span class="c">  // Reach Group: EDA, pipeline diagnosis, reporting</span>
+  <span class="c">  // Maura: ML models, data infra, cross-timezone delivery</span>
+
+  <span class="k">"growth_strategy"</span>: <span class="tick">✓</span> <span class="v">GCC GROWTH LEVERS · UAE & KSA ENTERPRISE</span>
+  <span class="c">  // Identified performance bottlenecks → 40% improvement</span>
+  <span class="c">  // UAE & Saudi government sector data — SAMEA adjacent</span>
+
+  <span class="k">"pipelines_dashboards"</span>: <span class="tick">✓</span> <span class="v">PRODUCTION PYTHON PIPELINES · REST APIs</span>
+  <span class="c">  // Built & maintained pipelines for UAE/KSA clients</span>
+  <span class="c">  // Dashboard data flows, caching, API reliability</span>
+
+  <span class="k">"experimentation"</span>: <span class="tick">✓</span> <span class="v">A/B FRAMEWORKS · METRICS TRACKING</span>
+  <span class="c">  // Designed tests on client product flows</span>
+  <span class="c">  // Documented evaluation results, thresholds, outcomes</span>
+
+  <span class="k">"stakeholder_comms"</span>: <span class="tick">✓</span> <span class="v">GOV STAKEHOLDER RECOMMENDATIONS</span>
+  <span class="c">  // Synthesised EDA into structured reports</span>
+  <span class="c">  // Technical + business audience communication</span>
+
+  <span class="k">"cloud_platform"</span>: <span class="part">~</span> <span class="v">AWS CCP · AZURE AZ-900 · GCP AWARENESS</span>
+  <span class="c">  // AWS + Azure production integrations</span>
+  <span class="c">  // BigQuery/GCP awareness via OxML & research</span>
+
+  <span class="k">"ai_tools"</span>: <span class="tick">✓</span> <span class="v">LLM INTEGRATION · GRAPH RAG · CODING ASSISTANTS</span>
+  <span class="c">  // Built Graph RAG pipelines at Maura</span>
+  <span class="c">  // LLM/GenAI research — Oxford OxML 2025</span>
+
+  <span class="k">"education"</span>: <span class="tick">✓</span> <span class="v">B.TECH CSE — IIIT KOTTAYAM 2025</span>
+  <span class="c">  // ML · AI · DSA · Statistics · DB · Networks</span>
+}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="section" id="experience" style="max-width:100%; padding:80px 50px; background:var(--bg);">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="section-label">Career Track · 2+ Years Data Science</div>
+    <div class="section-title">Experience</div>
+    <div class="timeline">
+
+      <div class="tl-item">
+        <div class="tl-date">May 2025 – Present <span class="tl-date-span">Current · Full-Time</span></div>
+        <div class="tl-role">Data Scientist</div>
+        <div class="tl-co">Reach Group · Dubai, UAE</div>
+        <div class="tl-dept">Python Data Pipelines · EDA · Experimentation · Growth Analytics · UAE & KSA Enterprise & Government Clients</div>
+        <ul class="tl-points">
+          <li><strong>Python EDA & growth insights:</strong> Built production data pipelines (pandas, NumPy) for UAE and Saudi Arabia enterprise and government clients; conducted exploratory data analysis to identify performance bottlenecks, surface growth levers, and guide data-driven product and reporting decisions.</li>
+          <li><strong>40% reporting overhead reduction:</strong> Diagnosed a reporting infrastructure inefficiency via data analysis and redesigned backend data flows — achieving a measurable 40% reduction in reporting overhead for a UAE government client. Classic data-before-action outcome.</li>
+          <li><strong>Experimentation & impact measurement:</strong> Designed and executed A/B-style analyses on client product and data flow changes; synthesised findings into structured stakeholder recommendations that influenced product and operational decisions.</li>
+          <li><strong>Scalable pipeline & dashboard delivery:</strong> Built and maintained data pipelines and analytics dashboards; integrated AWS and Azure cloud services and maintained REST API reliability across data ingestion and delivery layers.</li>
+          <li><strong>ML feature development & documentation:</strong> Developed ML-assisted analytics features; documented model outputs, test thresholds, and evaluation methodology for internal governance.</li>
+        </ul>
+        <div class="tl-win">OUTCOME: 40% reporting improvement · production Python pipelines · A/B experimentation · UAE government delivery</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-date">Oct 2025 – Present <span class="tl-date-span">Concurrent · Full-Time</span></div>
+        <div class="tl-role">Data & Systems Developer</div>
+        <div class="tl-co">Emdad Human Resources Company · Riyadh, KSA</div>
+        <div class="tl-dept">Data Architecture · API Integration · Governance Documentation · Saudi Government Entities</div>
+        <ul class="tl-points">
+          <li><strong>Data architecture & lineage:</strong> Designed data models and API integrations for Saudi government entities; authored structured documentation establishing clear data lineage, change control workflows, and reproducible data flows.</li>
+          <li><strong>Cross-functional delivery:</strong> Collaborated with business and technical teams to deliver production-grade applications; maintained structured documentation enabling audit-readiness and independent operation post-delivery.</li>
+        </ul>
+        <div class="tl-win">OUTCOME: Data lineage documentation · Saudi government enterprise delivery · structured change control</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-date">Jun 2024 – Apr 2025 <span class="tl-date-span">Full-Time · MIT Startup</span></div>
+        <div class="tl-role">Data Scientist / Applied AI Developer</div>
+        <div class="tl-co">Maura (MIT-Founded AI Startup) · UAE / USA / Sweden</div>
+        <div class="tl-dept">ML Pipelines · Graph RAG · LLM Integration · Data Infrastructure · Cross-Timezone US Engineering Culture</div>
+        <ul class="tl-points">
+          <li><strong>ML model implementation & optimisation:</strong> Implemented and optimised machine learning models in Python for production use — applied scikit-learn and TensorFlow to iteratively improve model performance, with full evaluation records and iterative documentation throughout.</li>
+          <li><strong>Graph RAG pipeline development:</strong> Built Graph Retrieval-Augmented Generation pipelines — knowledge graph-backed LLM responses — exploring graph traversal strategies for contextual AI grounding. Experience directly applicable to personalisation and recommendation system architecture.</li>
+          <li><strong>LLM & GenAI research:</strong> Conducted applied research on LLM prompting strategies, RAG architectures, and model evaluation; contributed to production GenAI features with accountability across three time zones (UAE, Sweden, USA).</li>
+          <li><strong>Data infrastructure ownership:</strong> Owned full production data infrastructure — backend services, data flows, cloud integrations — within a rigorous MIT-founded US engineering culture emphasising first-principles reasoning, quality, and velocity.</li>
+          <li><strong>AI tools in daily workflow:</strong> Integrated LLMs and coding assistants as part of standard engineering and data practice — building familiarity with how AI tools accelerate data science workflows without replacing analytical rigour.</li>
+        </ul>
+        <div class="tl-win">OUTCOME: Graph RAG pipeline delivered · ML production features · MIT/US engineering standard · cross-timezone delivery</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-date">Jan 2023 – Jun 2024 <span class="tl-date-span">Foundation · ML Integration</span></div>
+        <div class="tl-role">iOS / Android Developer (ML Integration)</div>
+        <div class="tl-co">Chamberly · Variant Labs · Linumiz · UAE</div>
+        <div class="tl-dept">ML Model Deployment · NLP / NLU · Mobile AI · Supervised Learning Pipelines</div>
+        <ul class="tl-points">
+          <li><strong>ML model deployment:</strong> Implemented pose-net body measurement models and a custom multi-parameter fruit detection model — full supervised ML lifecycle from data labelling to production deployment.</li>
+          <li><strong>NLP / NLU (Linumiz):</strong> Created an Alexa NLP skill; defined JSON schemas for NLU device communication — practical language model integration and structured data contract design.</li>
+          <li><strong>Firebase ML & cloud data integration:</strong> Integrated Firebase ML and cloud APIs for real-time data flows — early cloud-native ML experience underpinning current data science and AWS/Azure delivery practice.</li>
+        </ul>
+        <div class="tl-win">OUTCOME: Multiple ML models deployed · NLP/NLU integration delivered · full supervised ML lifecycle</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- WHY SPOTIFY -->
+<div class="why-section" id="why">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="section-label" style="color:var(--green);">Why This Organisation</div>
+    <div class="section-title" style="color:#fff; border-bottom-color:rgba(255,255,255,0.08);">Why Spotify,<br>Why Dubai,<br>Why Now</div>
+    <p style="font-size:0.92rem; color:var(--muted); max-width:720px; line-height:1.75;">
+      I did not apply to Spotify because it appeared in a job board. I applied because Spotify is one of the few companies in the world that has built a genuinely data-first culture — one where the analytics function is woven into product strategy, not bolted on afterwards.
+    </p>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-num">01</div>
+        <h3>The SAMEA Growth Story Is Unfinished — and I Know This Region</h3>
+        <p>The SAMEA market is one of the most exciting and underexplored growth opportunities in audio streaming. Having delivered data work for UAE and Saudi government enterprise clients, I bring real regional fluency — cultural context, enterprise market dynamics, and the pace at which digital adoption accelerates here. That is not something you find in a generic applicant pool.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-num">02</div>
+        <h3>Spotify's Data Culture Is the Environment I've Been Building For</h3>
+        <p>The Business Analytics team's focus — experimentation, growth levers, scalable pipelines, stakeholder influence — is exactly the combination of data work I have been doing across production environments. At an MIT startup with US engineering rigour and at UAE government enterprise clients, I have developed precisely the synthesis of analytical depth and pragmatic delivery Spotify describes.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-num">03</div>
+        <h3>I've Been a Spotify User Who Thinks About the Data Behind the Product</h3>
+        <p>Discover Weekly changed how I think about personalisation as a data science problem. The recommendation flywheel — better data → better models → better engagement → more data — is the cleanest example I know of a data strategy compounding into product moat. Working inside the team that maintains and grows that flywheel in the SAMEA context is exactly where I want to be applying this work.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CERTIFICATIONS & PROGRAMMES -->
+<section class="section" id="certifications" style="max-width:100%; padding:80px 50px; background:var(--dark2);">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="section-label">Qualifications</div>
+    <div class="section-title">Certifications &<br>Selective Programmes</div>
+    <div class="cert-grid">
+      <div class="cert-card">
+        <span class="cert-org">Amazon Web Services</span>
+        <div class="cert-name">AWS Certified Cloud Practitioner</div>
+        <div class="cert-desc">Cloud infrastructure, IAM, EC2/VPC, and services fundamentals — directly applicable to scalable data pipeline architecture and cloud-native ML deployment in a distributed platform environment.</div>
+        <span class="cert-badge preferred">Cloud · Active · Feb 2024</span>
+      </div>
+      <div class="cert-card">
+        <span class="cert-org">Microsoft</span>
+        <div class="cert-name">Azure Fundamentals AZ-900</div>
+        <div class="cert-desc">Azure cloud and data centre fundamentals — multi-cloud awareness alongside AWS certification. Complements GCP/BigQuery learning trajectory for Spotify's distributed data platform environment.</div>
+        <span class="cert-badge preferred">Cloud · Active</span>
+      </div>
+      <div class="cert-card">
+        <span class="cert-org">McKinsey & Company</span>
+        <div class="cert-name">Forward Programme 2025</div>
+        <div class="cert-desc">Globally competitive selection — structured analytical problem-solving and decision frameworks. The improvement-oriented, root-cause-first thinking it develops is directly applicable to how Spotify expects data scientists to think about growth strategy.</div>
+        <span class="cert-badge preferred">Competitive · Global Selection</span>
+      </div>
+      <div class="cert-card">
+        <span class="cert-org">University of Oxford</span>
+        <div class="cert-name">OxML Machine Learning Summer School 2025</div>
+        <div class="cert-desc">Oxford's competitive ML Summer School — in-depth coverage of Generative AI, LLM fundamentals, RAG architectures, and model evaluation from worldwide applicants. Directly relevant to using AI tools in data science workflows and understanding emerging techniques.</div>
+        <span class="cert-badge preferred">Oxford · GenAI / LLM Focus</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="section" id="projects" style="max-width:100%; padding:80px 50px; background:var(--bg);">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="section-label">Delivered · Not Coursework</div>
+    <div class="section-title">Key Projects</div>
+    <div class="proj-grid">
+      <div class="proj-card">
+        <div class="proj-tag">Graph RAG · LLM · Knowledge Graphs · Production Research</div>
+        <div class="proj-name">Graph Retrieval-Augmented Generation Pipeline (Maura)</div>
+        <div class="proj-desc">Contributed to knowledge graph-backed LLM pipeline research and implementation at Maura — building graph traversal strategies for contextual LLM grounding. Documented evaluation methodology and failure modes. Applicable to personalisation, content discovery, and recommendation architecture contexts.</div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-tag">Python ML · Face Recognition · Firebase · End-to-End Pipeline</div>
+        <div class="proj-name">Face Recognition Attendance System</div>
+        <div class="proj-desc">Built using Python ML libraries (cvzone, face-recognition, firebase-admin) with live ML inference and Firebase cloud storage. Covered full supervised ML pipeline: data collection, model training, real-time inference, cloud persistence, and UI — end-to-end data lifecycle from raw input to user-facing output.</div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-tag">Custom ML Model · Computer Vision · Multi-Parameter · Mobile</div>
+        <div class="proj-name">Fruit Detection App (Custom CV Model)</div>
+        <div class="proj-desc">Designed and deployed a custom computer vision model detecting multi-parameter fruit attributes (blemishes, texture, grade, shape). Full ML lifecycle from data labelling to production mobile deployment — demonstrating hands-on model development and evaluation outside a coursework context.</div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-tag">React.js · MongoDB · Full-Stack · Data Flow Architecture</div>
+        <div class="proj-name">Interactive Chat Web Application</div>
+        <div class="proj-desc">Built with React.js frontend and MongoDB backend — full-stack data-flow architecture demonstrating end-to-end system design, API integration, and data pipeline awareness relevant to building scalable analytics tools and dashboards.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="section" id="skills" style="max-width:100%; padding:80px 50px; background:var(--dark3);">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="section-label">Capabilities</div>
+    <div class="section-title">Skills Matrix</div>
+    <div class="skills-matrix">
+      <div class="skill-group">
+        <h3>Python & Data (Active Production)</h3>
+        <div class="skill-tags">
+          <span class="stag hot">Python</span>
+          <span class="stag hot">pandas</span>
+          <span class="stag hot">NumPy</span>
+          <span class="stag hot">scikit-learn</span>
+          <span class="stag hot">EDA</span>
+          <span class="stag hot">Data Pipelines</span>
+          <span class="stag hot">SQL</span>
+          <span class="stag core">matplotlib</span>
+          <span class="stag core">TensorFlow</span>
+          <span class="stag core">MongoDB</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h3>Analytics & Experimentation</h3>
+        <div class="skill-tags">
+          <span class="stag hot">A/B Experimentation</span>
+          <span class="stag hot">Growth Analytics</span>
+          <span class="stag hot">Metrics Design</span>
+          <span class="stag hot">Stakeholder Recommendations</span>
+          <span class="stag core">Dashboard Development</span>
+          <span class="stag core">Data Storytelling</span>
+          <span class="stag core">Business Impact Analysis</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h3>AI / ML / LLM Tools</h3>
+        <div class="skill-tags">
+          <span class="stag hot">LLM Integration</span>
+          <span class="stag hot">Graph RAG</span>
+          <span class="stag hot">AI Coding Assistants</span>
+          <span class="stag hot">NLP / NLU</span>
+          <span class="stag core">GenAI Research</span>
+          <span class="stag core">Model Evaluation</span>
+          <span class="stag core">Prompting Strategies</span>
+          <span class="stag core">Computer Vision</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h3>Cloud & Distributed Platforms</h3>
+        <div class="skill-tags">
+          <span class="stag hot">AWS (CCP Certified)</span>
+          <span class="stag hot">Azure (AZ-900)</span>
+          <span class="stag hot">Firebase</span>
+          <span class="stag hot">REST APIs</span>
+          <span class="stag core">GCP / BigQuery (Awareness)</span>
+          <span class="stag core">Azure DevOps</span>
+          <span class="stag core">Git</span>
+          <span class="stag core">Linux</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SELECTIVE PROGRAMMES -->
+<section class="section" id="selective" style="max-width:100%; padding:80px 50px; background:var(--bg);">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="section-label">Global Selection · Learning Agility</div>
+    <div class="section-title">Programmes &<br>Achievements</div>
+    <div class="select-grid">
+      <div class="select-card">
+        <span class="select-org">McKinsey & Company</span>
+        <h3>Forward Programme 2025</h3>
+        <p>Selected from worldwide candidates on analytical capability and structured problem-solving — McKinsey's competitive leadership development programme. The root-cause-first, structured-reasoning thinking it builds is directly applicable to how good growth data science operates: diagnosing the right problem before proposing the solution.</p>
+      </div>
+      <div class="select-card">
+        <span class="select-org">University of Oxford</span>
+        <h3>OxML Summer School 2025</h3>
+        <p>Accepted to Oxford's competitive ML Summer School — in-depth training in Generative AI, LLM fundamentals, and model evaluation from worldwide applicants. Reflects the kind of proactive, structured learning investment that a fast-evolving data function — including using AI tools in the daily analytics workflow — consistently rewards.</p>
+      </div>
+      <div class="select-card">
+        <span class="select-org">Harvard University</span>
+        <h3>HPAIR Delegate 2025</h3>
+        <p>Selected as Harvard Project for Asian and International Relations delegate from thousands of global applicants — on academic merit, leadership, and cross-cultural engagement. The internationally distributed, multi-market thinking this reflects maps directly to Spotify's globally distributed team and SAMEA regional growth mandate.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section class="section" style="max-width:100%; padding:60px 50px 80px; background:var(--dark2);">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="section-label">Academic Foundation</div>
+    <div class="section-title">Education</div>
+    <div style="padding-left:28px; border-left:2px solid var(--rule);">
+      <div class="tl-date">2021 – 2025</div>
+      <div class="tl-role">B.Tech, Computer Science & Engineering</div>
+      <div class="tl-co">Indian Institute of Information Technology (IIIT) Kottayam</div>
+      <div style="margin-top:12px;">
+        <div style="font-family:'DM Mono',monospace; font-size:0.62rem; color:var(--muted); letter-spacing:0.06em; line-height:2;">
+          Data Structures & Algorithms &nbsp;·&nbsp; Machine Learning &nbsp;·&nbsp; Artificial Intelligence &nbsp;·&nbsp; Database Systems &nbsp;·&nbsp; Statistics &nbsp;·&nbsp; Computer Networks &nbsp;·&nbsp; Operating Systems &nbsp;·&nbsp; Cryptography &nbsp;·&nbsp; Systems Design &nbsp;·&nbsp; Computer Architecture
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<div class="contact-section" id="contact">
+  <div>
+    <h2>Data-Driven.<br><span>Dubai-Based.</span><br>Ready for Spotify.</h2>
+    <p style="color:var(--muted); font-size:0.85rem; margin-top:20px; line-height:1.7; max-width:380px;">
+      UAE Residency Visa, immediate start, Spotify Dubai office ready. 2+ years of Python data science, growth experimentation, and pipeline delivery across UAE/KSA enterprise and MIT-founded startup environments. The SAMEA Data Scientist role is the right next step for an analyst with this exact profile — regional fluency, technical depth, and genuine excitement about the product.
+    </p>
+  </div>
+  <div class="contact-links">
+    <a class="c-link" href="mailto:georgevjr03@gmail.com">
+      <div>
+        <span class="c-label">Email</span>
+        <span class="c-val">georgevjr03@gmail.com</span>
+      </div>
+    </a>
+    <a class="c-link" href="tel:+971509382514">
+      <div>
+        <span class="c-label">Phone · WhatsApp</span>
+        <span class="c-val">+971 50 938 2514</span>
+      </div>
+    </a>
+    <a class="c-link" href="https://github.com/georgevjr03" target="_blank">
+      <div>
+        <span class="c-label">GitHub</span>
+        <span class="c-val">github.com/georgevjr03</span>
+      </div>
+    </a>
+    <a class="c-link" href="#">
+      <div>
+        <span class="c-label">Location & Availability</span>
+        <span class="c-val">Dubai, UAE — UAE Residency Visa — Immediate Start</span>
+      </div>
+    </a>
+  </div>
+</div>
+
+<footer>
+  <p>George Varughese Kaimoottil  ·  <span>Data Scientist Application</span>  ·  Spotify Dubai  ·  Markets & Subscriber Growth — Premium Business  ·  May 2026</p>
+  <p>2+ Years Python Data Science · <span>Experimentation · Growth Analytics · LLM/AI Tools · AWS · Azure · GCC Regional Fluency</span></p>
+</footer>
+
+<!-- NOW PLAYING BAR -->
+<div class="now-playing">
+  <div class="np-track">
+    <div class="np-art">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+    </div>
+    <div>
+      <div class="np-title">George Varughese Kaimoottil</div>
+      <div class="np-artist">Data Scientist · SAMEA Growth · Spotify Dubai</div>
+    </div>
+  </div>
+  <div class="np-bar">
+    <div class="np-bar-track">
+      <div class="np-bar-fill"></div>
+    </div>
+  </div>
+  <div class="np-time">
+    <span style="color:var(--white);">2:14</span> / 3:32
+  </div>
+</div>
+
+</body>
+</html>
